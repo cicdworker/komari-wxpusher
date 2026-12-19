@@ -1,0 +1,21 @@
+{
+  "name": {
+    "zh_CN": "WxPusher 通知",
+    "zh_TW": "WxPusher 通知",
+    "en": "WxPusher Notifications"
+  },
+  "short": "komari-wxpusher",
+  "version": "1.0.0",
+  "komari": ">=1.6.0",
+  "author": "WxPusher",
+  "description": {
+    "zh_CN": "使用一个极简推送令牌接收 Komari 告警和恢复通知。",
+    "zh_TW": "使用一個極簡推送權杖接收 Komari 告警和恢復通知。",
+    "en": "Receive Komari alerts and recovery notices using one WxPusher Simple Push Token."
+  },
+  "entry": "script.js",
+  "icon": "icon.png",
+  "permissions": {
+    "timeout": 10
+  }
+}
