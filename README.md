@@ -1,16 +1,22 @@
 # WxPusher for Komari
 
-[English](#english) · [下载插件 / Download plugin](https://github.com/cicdworker/komari-wxpusher/releases/latest/download/komari-wxpusher.zip)
+[English](#english) · [默认市场 / Catalog](https://github.com/komari-monitor/plugin-market/blob/main/v1.json) · [手动下载 / Download ZIP](https://github.com/cicdworker/komari-wxpusher/releases/latest/download/komari-wxpusher.zip)
 
 在 Komari 的通知渠道列表里选择 **WxPusher**，填入一个极简推送令牌 (SPT)，即可把离线、恢复和其他已配置的通知发到自己的设备。不需要创建应用或编写 Webhook。插件由 WxPusher 团队维护，适用于支持通知插件的 Komari 1.6.0 及以上版本。
 
 ## 安装和验证
 
-1. [获取个人 SPT](https://wxpusher.zjiecode.com/docs/?utm_source=komari#/?id=spt)。也可以在 [WxPusher 客户端](https://wxpusher.zjiecode.com/download/?utm_source=komari) 的「我的」中查看。请妥善保管，任何得到令牌的人都能向你发送消息。
-2. 下载 Release 中的 `komari-wxpusher.zip`，在 Komari 管理后台上传这个插件包并启用。GitHub 自动生成的源码压缩包不能直接安装。
+1. 在 Komari 服务端的插件市场搜索 **WxPusher 通知**，核对作者为 `WxPusher`、标识为 `komari-wxpusher`。检查来源和权限，确认信任后安装并启用。已安装时先核对版本和启用状态。
+2. 在 [WxPusher 官网](https://wxpusher.zjiecode.com/?utm_source=komari) 查看个人推送入门指引，[获取个人 SPT](https://wxpusher.zjiecode.com/docs/?utm_source=komari#/?id=spt)。也可以在 [WxPusher 客户端](https://wxpusher.zjiecode.com/download/?utm_source=komari) 的「我的」中查看。请妥善保管，任何得到令牌的人都能向你发送消息。
 3. 打开通知设置，选择 **WxPusher**，粘贴一个以 `SPT_` 开头的令牌并保存。若已有其他通知渠道，先记录当前配置，切换渠道会影响后续告警。
 4. 点击「发送测试消息」，在客户端确认收到。接口成功只表示提交的消息已被受理。
 5. 用测试节点验证一次告警和恢复。若只收到测试消息，检查对应的告警规则是否启用及是否满足触发条件。
+
+### 市场里找不到插件时
+
+先检查 **服务端** 版本是否达到 1.6.0。如果面板暂时没显示该条目，可在 [v1.0.0 发布页](https://github.com/cicdworker/komari-wxpusher/releases/tag/v1.0.0) 下载 `komari-wxpusher.zip`，核对 SHA-256 和文件内容，再到插件管理页上传并启用。不要上传 GitHub 自动生成的源码包。安装途径选一种即可。
+
+[安装教程，含 ZIP 检查、告警与恢复演练](https://www.cnblogs.com/zjiecode/p/24027393) · [首次收件演示](https://wxpusher.zjiecode.com/tutorials/simple.html?utm_source=komari)
 
 ## 数据与排障
 
@@ -23,10 +29,12 @@
 
 This plugin adds **WxPusher** to the notification channel selector in Komari 1.6.0 or later. It supports one recipient. The WxPusher team maintains this plugin independently of Komari.
 
-1. [Get your Simple Push Token](https://wxpusher.zjiecode.com/docs/?utm_source=komari#/?id=spt) or find it in the [WxPusher app](https://wxpusher.zjiecode.com/download/?utm_source=komari).
-2. Upload the `komari-wxpusher.zip` release asset in Komari's plugin manager and enable it. GitHub’s generated source archive cannot be installed directly.
+1. Search for **WxPusher Notifications** in the Komari plugin market. Look for `komari-wxpusher` by `WxPusher`. Review its source and permissions, then install and enable it if you trust it. If the listing is missing, check the server version and use the manual option below.
+2. Visit [WxPusher](https://wxpusher.zjiecode.com/?utm_source=komari). [Get your Simple Push Token](https://wxpusher.zjiecode.com/docs/?utm_source=komari#/?id=spt) or find it in the [WxPusher app](https://wxpusher.zjiecode.com/download/?utm_source=komari).
 3. Note your previous notification channel before switching. Choose **WxPusher**, enter one `SPT_` token and save.
 4. Send a test message, confirm receipt on your device, then check an alert and recovery on a test node. Restore a working alternative before disabling this plugin.
+
+**Manual installation.** Download the [v1.0.0 release asset](https://github.com/cicdworker/komari-wxpusher/releases/tag/v1.0.0) named `komari-wxpusher.zip`. Verify its SHA-256 and contents, then upload and enable it in the plugin manager. Skip this step if you installed from the market. GitHub’s generated source archive cannot be installed directly.
 
 Only the token, title and plain-text alert body are submitted to the official WxPusher HTTPS endpoint. Remove sensitive information from your alert templates. Komari may display the token in plain text. Protect admin access, backups and screenshots. Anyone with the token can send you messages.
 
@@ -42,3 +50,5 @@ python3 build.py
 ```
 
 安装包生成在 `dist/komari-wxpusher.zip`。The build prints the package SHA-256. Runtime dependencies are provided by Komari.
+
+本指南由 WxPusher 团队维护，AI 辅助编写。The WxPusher team prepared this guide with AI assistance.
