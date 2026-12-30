@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<title>断线多久会告警？ · Komari × WxPusher</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f4f4ed;color:#142d33;font:1rem/1.65 system-ui,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:57rem;margin:auto;padding:clamp(1rem,4vw,2.5rem)}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:.6rem}
+header{font-weight:700;font-size:.84rem;letter-spacing:.04em;color:#115f56}
+h1{font-size:clamp(1.8rem,5vw,2.65rem);line-height:1.25;margin:1.6rem 0 .6rem}
+h2{font-size:1.38rem;line-height:1.35;margin:.35rem 0 .5rem}
+p{margin:.4rem 0}nav{justify-content:flex-start;margin:1.2rem 0}
+button{font:inherit;cursor:pointer;border:1px solid #8ba8a4;color:#174542;background:#fff;padding:.55rem .82rem;border-radius:.65rem}
+button[aria-pressed=true]{color:#fff;background:#096055;border-color:#096055}
+button:hover{box-shadow:0 0 0 2px #1b898175}
+button:focus-visible,input:focus-visible{outline:3px solid #b44a05;outline-offset:4px}
+section{border:1px solid #d8e1db;border-radius:1rem;background:white;padding:clamp(1rem,3vw,1.55rem)}
+.inputs{display:grid;grid-template-columns:1fr 1fr;gap:1rem 2rem}
+input{accent-color:#056459;cursor:pointer}input[type=range]{display:block;width:100%;margin:.5rem 0;min-height:1.7rem}
+input[type=checkbox]{width:1.1rem;height:1.1rem;vertical-align:middle;margin:0 .5rem 0 0}
+label{font-weight:600;cursor:pointer}output,b{font-variant-numeric:tabular-nums}
+output{font-weight:700;color:#056459}
+.note{font-size:.9rem;color:#455f60}
+.chart{margin:1.25rem 0;padding:1.1rem 0 .3rem;border-top:1px solid #dae3de}
+.rail{height:.9rem;margin:.35rem 0 .85rem;border-radius:.25rem;background:#e9efed}
+.bar{height:100%;border-radius:inherit;background:#056459;min-width:2px}
+#gapbar{background:repeating-linear-gradient(115deg,#b44a05 0 7px,#ce6315 7px 10px)}
+article{background:#10343a;color:#fff;border-radius:1rem;padding:1.25rem 1.5rem;margin:1rem 0}
+article small{color:#9af1d4;font-size:.95rem;font-weight:600}article h2{color:#fff2bd}
+aside,footer{font-size:.92rem;color:#40575a}
+footer{margin-top:1.4rem;padding:1rem 0;border-top:1px solid #c1ceca}
+@media(max-width:570px){.inputs{grid-template-columns:1fr}nav{gap:.4rem}button{font-size:.92rem;padding:.55rem}}
+</style>
+<main>
+<header><span>KOMARI × WXPUSHER</span><span>离线演练 · 1.7.1</span></header>
+<h1>断线多久会告警？</h1>
+<p>同一个测试节点，第一次断线 2 分钟，第二次断线 4 分钟。宽限期都设为 3 分钟，哪一次会触发通知？</p>
+<noscript>此页需要本地脚本。也可在 notification-check.md 中直接查看对照表。</noscript>
+<nav aria-label="载入演练">
+<button type="button" data-pair="120,180">短暂掉线</button>
+<button type="button" data-pair="240,180">超过宽限期</button>
+<button type="button" data-pair="180,180">刚好重连</button>
+<button type="button" data-pair="240,0">宽限期填 0</button>
+</nav>
+<section aria-label="调整时长">
+<div class="inputs">
+<div>
+<div class="row"><label for="gap">断线到重连</label><output id="gapval" for="gap"></output></div>
+<input type="range" id="gap" min="1" max="600" value="120">
+</div>
+<div>
+<div class="row"><label for="grace">配置的宽限期</label><output id="graceval" for="grace"></output></div>
+<input type="range" id="grace" min="0" max="600" value="180">
+</div>
+</div>
+<div class="row">
+<label><input id="global" type="checkbox" checked>全局通知</label>
+<label><input id="node" type="checkbox" checked>本节点离线通知</label>
+</div>
+<div class="chart">
+<div class="row"><span>断线时长</span><b id="gapend"></b></div>
+<div class="rail" aria-hidden="true"><div class="bar" id="gapbar"></div></div>
+<div class="row"><span>实际等待</span><b id="graceend"></b></div>
+<div class="rail" aria-hidden="true"><div class="bar" id="gracebar"></div></div>
+<p class="note" id="scale"></p>
+</div>
+</section>
+<article aria-live="polite" aria-atomic="true">
+<small id="mode"></small>
+<h2 id="answer">选择一组时间</h2>
+<p id="detail"></p>
+</article>
+<aside>
+<p><strong>先看规则，再查收件。</strong> 首次连接只建立状态。这里从已经在线的节点开始，模拟一次断线和重连。两项设置全程不变，服务端没有重启。未模拟连接竞争、调度延迟、网络和手机收件。</p>
+<p>若规则已触发但手机没响，先查对应事件的发送记录，再查同一账号的消息列表。列表里有消息时再排查系统通知权限。不必断开真实设备。</p>
+</aside>
+<footer>基于 Komari 1.7.1 的独立教学模型，AI 辅助编写与测试。页面不联网，不读取或保存配置，不发消息。</footer>
+</main>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const presets = Array.from(document.querySelectorAll('[data-pair]'));
+function explain(gap, configured, globalOn, nodeOn) {
+  const delay = configured === 0 ? 300 : configured;
+  let heading, detail;
+  if (!globalOn || !nodeOn) {
+    const off = [!globalOn && '全局通知', !nodeOn && '本节点离线通知'].filter(Boolean);
+    heading = '通知开关未开启';
+    detail = off.join('和') + '已关闭。模型不会启动离线计时，也不会发出本次恢复通知。';
+  } else if (gap < delay) {
+    heading = '两次通知都不会触发';
+    detail = '第 ' + gap + ' 秒已经重连，离到期还有 ' + (delay - gap) + ' 秒。等待取消，重连也不单独提醒。';
+  } else if (gap === delay) {
+    heading = '只看秒数无法确定';
+    detail = '重连与到期落在同一秒。先处理重连可能取消等待，先处理到期则可能触发离线和上线通知。请查看事件记录。';
+  } else {
+    heading = '预计触发离线和上线两次通知';
+    detail = '第 ' + delay + ' 秒仍离线，触发离线通知。第 ' + gap + ' 秒重连，触发上线通知。发送和收件时间可能不同。';
+  }
+  return { delay, heading, detail };
+}
+function render() {
+  const gap = Number(get('gap').value);
+  const configured = Number(get('grace').value);
+  const globalOn = get('global').checked, nodeOn = get('node').checked;
+  const result = explain(gap, configured, globalOn, nodeOn);
+  const scale = Math.max(result.delay, gap);
+  for (const button of presets) {
+    button.setAttribute('aria-pressed', String(globalOn && nodeOn && button.dataset.pair === [gap, configured].join(',')));
+  }
+  get('gapval').textContent = gap + ' 秒';
+  get('graceval').textContent = configured + ' 秒';
+  get('gapend').textContent = '第 ' + gap + ' 秒重连';
+  get('graceend').textContent = globalOn && nodeOn ? '第 ' + result.delay + ' 秒到期' : '未启动';
+  get('gapbar').style.width = gap / scale * 100 + '%';
+  get('gracebar').hidden = !globalOn || !nodeOn;
+  get('gracebar').style.width = result.delay / scale * 100 + '%';
+  get('scale').textContent = '两条从断线时刻起算，满格 ' + scale + ' 秒。'
+    + (configured === 0 ? '配置值为 0 时，服务端按 300 秒处理。' : '');
+  get('mode').textContent = '规则预测 · 不代表实际送达';
+  get('answer').textContent = result.heading;
+  get('detail').textContent = result.detail;
+}
+for (const key of ['gap', 'grace', 'global', 'node']) get(key).addEventListener('input', render);
+for (const button of presets) {
+  button.addEventListener('click', () => {
+    [get('gap').value, get('grace').value] = button.dataset.pair.split(',');
+    get('global').checked = get('node').checked = true;
+    render();
+  });
+}
+render();
+</script>
+</html>
