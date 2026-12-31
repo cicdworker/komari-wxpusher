@@ -5,7 +5,7 @@
     "en": "WxPusher Notifications"
   },
   "short": "komari-wxpusher",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "komari": ">=1.6.0",
   "author": "WxPusher",
   "description": {

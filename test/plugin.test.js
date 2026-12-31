@@ -43,14 +43,76 @@ test("registers one managed channel and links to the SPT instructions", () => {
   const { channel, calls } = install();
   assert.equal(channel.id, "wxpusher");
   assert.equal(channel.config.type, "managed");
-  const field = channel.config.data.find(item => item.key === "spt");
+  const field = channel.config.data.find(item => item.key === "spt_token");
   assert.equal(field.required, true);
   assert.equal(field.type, "string");
   assert.equal(field.default, undefined);
-  assert.match(channel.config.data[0].name.en, /utm_source=komari#\/\?id=spt/);
+  assert.equal(channel.config.data.find(item => item.key === "spt").required, undefined);
+  const mode = channel.config.data.find(item => item.key === "status_only");
+  assert.equal(mode.type, "switch");
+  assert.equal(mode.default, false);
+  assert.match(channel.config.data[0].name.en, /clear the legacy/);
+  assert.match(channel.config.data[1].name.en, /utm_source=komari#\/\?id=spt/);
   assert.deepEqual(manifest.permissions, { timeout: 10 });
   assert.ok(fs.existsSync(path.join(root, manifest.icon)));
   assert.equal(calls.length, 0);
+});
+
+test("old settings work with host defaults and can migrate in a single save", async () => {
+  const { channel, calls } = install();
+  const previous = { spt: "SPT_synthetic-old", spt_token: "", status_only: false };
+  await channel.handler(alert, previous);
+  const updated = { ...previous, spt_token: token, spt: "", status_only: true };
+  await channel.handler(alert, updated);
+  await channel.handler(alert, { spt_token: token });
+  const [before, after, fresh] = calls.map(call => JSON.parse(call.options.body));
+  assert.equal(before.spt, previous.spt);
+  assert.equal(before.content, alert.title + "\n" + alert.message);
+  assert.equal(after.spt, token);
+  assert.equal(after.content, "Komari 有新通知，请查看面板。");
+  assert.deepEqual(fresh, { ...before, spt: token });
+});
+
+test("two populated fields or malformed settings never select a recipient", async () => {
+  const { channel, calls } = install();
+  for (const value of [token, "SPT_synthetic-old", "bad", 1, [], false, null]) {
+    for (const config of [{ spt_token: token, spt: value }, { spt: token, spt_token: value }]) {
+      await assert.rejects(channel.handler(alert, config), err =>
+        /legacy field|valid SPT_/.test(err.message) && !err.message.includes(token));
+    }
+  }
+  for (const status_only of ["true", "false", 1, 0, null, [], {}]) {
+    await assert.rejects(channel.handler(alert, { spt_token: token, status_only }), /fixed status/);
+  }
+  assert.equal(calls.length, 0);
+});
+
+test("fixed mode selects only exact event kinds, without reading the template", async () => {
+  const { channel, calls } = install();
+  const config = { status_only: true, spt_token: token };
+  const unexpectedRead = () => { throw new Error("dynamic data must not be read"); };
+  const events = [
+    ["Offline", "节点离线"], ["Online", "节点上线"], ["Traffic"], ["Alert"], ["Expire"],
+    ["Login"], ["Renew"], ["Online\n"], ["Offline synthetic"], ["__proto__"], ["constructor"],
+    [null], [false], [1], [{}], [["Online"]], [undefined],
+  ];
+  for (const [event, expected = "有新通知"] of events) {
+    const data = { event: { event, clients: ["synthetic-client"], message: "synthetic-body" } };
+    Object.defineProperties(data, { title: { get: unexpectedRead }, message: { get: unexpectedRead } });
+    await channel.handler(data, config);
+    const text = "Komari " + expected + "，请查看面板。";
+    assert.deepEqual(JSON.parse(calls.at(-1).options.body),
+      { spt: token, contentType: 1, content: text, summary: text });
+  }
+  assert.equal(calls.length, events.length);
+});
+
+test("fixed mode without a nested event ignores even an Offline title", async () => {
+  const { channel, calls } = install();
+  await channel.handler({ title: "Offline", message: "synthetic" }, { status_only: true, spt: token });
+  const text = "Komari 有新通知，请查看面板。";
+  assert.deepEqual(JSON.parse(calls[0].options.body),
+    { spt: token, contentType: 1, content: text, summary: text });
 });
 
 test("posts plain text to a fixed HTTPS URL with an abort signal and no redirects", async () => {
@@ -106,6 +168,7 @@ for (const [name, reply, match] of [
   ["null result", () => response({ code: 1000, data: [null] }), /recipient result/],
   ["unexpected second target", () => response({ code: 1000, data: [{ code: 1000 }, { code: 1001 }] }), /recipient result/],
   ["target rejected", () => response({ code: 1000, data: [{ code: 1001, status: token }] }), /recipient not accepted.*1001/],
+  ["target failure flag", () => response({ code: 1000, data: [{ code: 1000, success: false }] }), /recipient not accepted/],
   ["malformed target code", () => response({ code: 1000, data: [{ code: token }] }), /recipient not accepted/],
   ["string target code", () => response({ code: 1000, data: [{ code: "1000" }] }), /recipient not accepted/],
 ]) {
