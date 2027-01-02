@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>核对 Komari 通知插件安装包 · WxPusher</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#f2f5fa;color:#15283c;font:16px/1.65 system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif}
+main{max-width:790px;margin:auto;padding:36px 22px}
+header,footer,.tools,.bar{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+header{margin-bottom:32px;font-size:15px;font-weight:650}
+.mark{display:flex;align-items:center;gap:10px}
+svg{display:block}
+.chip{padding:4px 11px;border-radius:8px;background:#daf1e7;color:#136449;font-size:13px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(23px,5vw,33px);line-height:1.35;letter-spacing:-.03em}
+h2{font-size:19px;line-height:1.4}
+p{margin-top:9px;color:#40546b}
+.box{margin-top:22px;background:white;border-radius:18px;border:1px solid #d7dfeb;padding:22px}
+.tools{justify-content:flex-start;margin-bottom:17px}
+button,.choose{cursor:pointer;border:0;font:inherit;font-weight:620;border-radius:9px;padding:10px 18px}
+.choose{display:inline-block;position:relative;background:#154dbe;color:white;overflow:hidden}
+.choose:hover{background:#123e95}
+input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%;height:100%}
+button{background:#f1f5fa;color:#374b63}
+button:hover{background:#dfe8f4}
+.choose:focus-within,button:focus-visible,summary:focus-visible{outline:3px solid #f0a532;outline-offset:3px}
+.result{background:#f1f5fa;padding:18px;border-radius:12px;border-left:4px solid #94a8c3}
+.result[data-state=match]{background:#edf9f4;border-color:#19744d}
+.result[data-state=hold]{background:#fff5e6;border-color:#b05a00}
+.result p{margin-top:5px;font-size:15px}
+details{margin:17px 0 0}
+summary{cursor:pointer;font-weight:600;font-size:15px;color:#274774}
+code{font-family:ui-monospace,monospace;overflow-wrap:anywhere}
+code.hash{display:block;font-size:13px;line-height:1.6;margin-top:6px;letter-spacing:.01em;background:#fff;border:1px solid #d8e1ed;padding:9px;border-radius:7px;user-select:all}
+[hidden]{display:none!important}
+.ref{font-size:14px}
+.guide{margin:27px 4px 10px}
+ol{padding:0;list-style:none}
+li{display:flex;align-items:flex-start;gap:13px;margin:15px 0;color:#3a5069;font-size:15px}
+li span{flex-shrink:0;background:#dfe9fa;color:#234b86;font-weight:700;min-width:24px;border-radius:6px;text-align:center}
+li strong{color:#18364f}
+footer{padding-top:15px;border-top:1px solid #d7dfeb;color:#536980;font-size:13px}
+@media(max-width:470px){main{padding:22px 15px}.box{padding:15px}.result{padding:14px}header{margin-bottom:25px}button,.choose{padding:10px 12px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="mark">
+<svg width="32" height="32" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+<rect width="32" height="32" rx="9" fill="#154dbe"/><path d="M8 10h16v12H8zM7 10l2-4h14l2 4M13 16l2 2 5-5" stroke="white" stroke-linejoin="round" stroke-linecap="round" stroke-width="2"/>
+</svg>
+Komari · WxPusher
+</div><div class="chip">本机核对 · 不上传</div>
+</header>
+<h1>手动安装前，先认准这份 ZIP</h1>
+<p>仅适用于版本 1.1.0 和 1.0.0。请从发行页的 Assets 下载 <code>komari-wxpusher.zip</code>。通过市场安装的用户可直接在面板核对已安装版本。</p>
+<section class="box" aria-label="安装包核对">
+<div class="tools">
+<label class="choose">选择插件 ZIP<input type="file" id="zip" accept=".zip,application/zip" aria-label="选择插件 ZIP"></label>
+<button id="clear" type="button">清空结果</button>
+</div>
+<div role="status" aria-live="polite" aria-atomic="true" id="panel" class="result">
+<h2 id="title">还没有选择文件</h2>
+<p id="detail">只选插件安装包。不要选择配置、日志或备份。此页不会解压、安装或执行插件。</p>
+<div id="digest" hidden><p>文件 SHA-256</p><code class="hash" id="hex"></code></div>
+</div>
+<details>
+<summary>查看两个发行附件的参考值</summary>
+<p class="ref">1.1.0 · 20,244 字节 · SHA-256</p>
+<code class="hash" id="current">e04cef0f3fb221897652742e3e8ea14c28fee203e011ecfff0d7914d4ae14401</code>
+<p class="ref">1.0.0 · 17,298 字节 · SHA-256</p>
+<code class="hash" id="legacy">e3336c76ce405593f64af703ef1fd4fd59f6328f21d552b0bd453f5fe3562cfe</code>
+<p class="ref">只在字节数吻合时读取文件并计算摘要。请同时独立核对可信发行页或默认市场记录。本页不会联网获取新版本，也不能判定代码是否安全。</p>
+</details>
+</section>
+<section class="guide">
+<h2>准备启用 1.1.0 时</h2>
+<ol>
+<li><span>1</span><div><strong>先保留备用告警。</strong> 核实 Komari 服务端版本达到 1.6.0，确认插件来源、权限与内容。手动安装和市场安装选一种。</div></li>
+<li><span>2</span><div><strong>只在可信面板里填写令牌。</strong> 核对已安装版本为 1.1.0。第一栏填个人 SPT，清空旧版栏，最后一起保存。旧版栏的内容可能进入管理日志。</div></li>
+<li><span>3</span><div><strong>按需开启「只发固定状态」。</strong> 关闭时会发送原始标题和正文。面板测试会真实发送，之后还要在独立测试节点上分别核对离线和恢复。</div></li>
+</ol>
+</section>
+<footer><span>独立插件使用工具 · AI 辅助编写</span><span>不需要登录或令牌</span></footer>
+</main>
+<script>
+'use strict';
+const get = id => document.getElementById(id);
+const input = get('zip');
+const first = [get('title').textContent,get('detail').textContent];
+let serial = 0;
+function show(state, title, detail, hex = '') {
+    get('panel').dataset.state = state;
+    get('title').textContent = title;
+    get('detail').textContent = detail;
+    get('hex').textContent = hex;
+    get('digest').hidden = !hex;
+}
+function reset() {
+    serial++;
+    input.value = '';
+    show('idle', ...first);
+}
+async function check(file) {
+    const ticket = ++serial;
+    if (!file) return reset();
+    const entry = file.size === 20244 ? 'current' : file.size === 17298 ? 'legacy' : null;
+    if (!entry) return show('hold','大小与两个版本都不符，先别安装','若下载的是 Source code，请改选发行附件。若是其他版本，请到对应版本的发布页核对。本次未读取文件内容。');
+    show('busy','正在本机核对','计算 SHA-256 中…');
+    let hex;
+    try {
+        const bytes = await file.arrayBuffer();
+        const digest = await globalThis.crypto.subtle.digest('SHA-256', bytes);
+        hex = Array.from(new Uint8Array(digest), b => b.toString(16).padStart(2,'0')).join('');
+    } catch {
+        if (ticket === serial) show('hold','未能完成核对','请在本机用系统工具计算 SHA-256，和可信发行页的摘要逐位比较。不要将文件上传到在线校验站。');
+        return;
+    }
+    if (ticket !== serial) return;
+    if (hex !== get(entry).textContent) return show('hold','大小相同，摘要不符','请暂停安装，核对版本与下载来源。同名文件也可能有不同内容。', hex);
+    if (entry === 'legacy') return show('hold','匹配旧版 1.0.0','这个包没有「只发固定状态」开关。需要该功能时请核对 1.1.0 附件。已安装旧版时先安排备用告警，再做迁移。', hex);
+    show('match','与 1.1.0 发行附件一致','接下来请核对来源和插件权限。这个结果只针对选中的文件，面板里运行的版本还需要单独确认。', hex);
+}
+input.addEventListener('change', () => {
+    const file = input.files[0];
+    input.value = '';
+    check(file);
+});
+get('clear').addEventListener('click',reset);
+window.addEventListener('pageshow',reset);
+</script>
+</body>
+</html>

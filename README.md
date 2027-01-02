@@ -18,6 +18,8 @@
 
 先检查 **服务端** 版本是否达到 1.6.0。如果面板暂时没显示该条目，可在 [v1.1.0 发布页](https://github.com/cicdworker/komari-wxpusher/releases/tag/v1.1.0) 下载 `komari-wxpusher.zip`，核对 SHA-256 和文件内容，再到插件管理页上传并启用。不要上传 GitHub 自动生成的源码包。安装途径选一种即可。
 
+手动下载的两个版本都叫 `komari-wxpusher.zip`。想知道拿到的是哪一个？打开[离线核对页](docs/check-zip.html)，点 **Download raw file** 保存 HTML，在本机用浏览器打开，选择刚下载的插件 ZIP。它按大小和 SHA-256 区分 1.0.0、1.1.0 和未匹配的文件，不上传或解压。结果只针对所选文件。已通过市场安装时，请直接看面板里的已安装版本。
+
 [安装教程，含 ZIP 检查、告警与恢复演练](https://www.cnblogs.com/zjiecode/p/24027393) · [首次收件演示](https://wxpusher.zjiecode.com/tutorials/simple.html?utm_source=komari)
 
 ## 数据与排障
@@ -37,6 +39,8 @@ This plugin adds **WxPusher** to the notification channel selector in Komari 1.6
 2. Visit [WxPusher](https://wxpusher.zjiecode.com/?utm_source=komari). [Get your Simple Push Token](https://wxpusher.zjiecode.com/docs/?utm_source=komari#/?id=spt) or find it in the [WxPusher app](https://wxpusher.zjiecode.com/download/?utm_source=komari).
 3. Arrange a fallback before switching. In **WxPusher** 1.1.0, enter one `SPT_` token in the first field and clear the legacy field before saving any changes. Enable **Fixed status only** to send just an offline, online or general notice.
 4. Send a test message, confirm receipt on your device, then check an alert and recovery on a test node. Restore a working alternative before disabling this plugin.
+
+**Which ZIP did I download?** Save the [offline checker](docs/check-zip.html) using **Download raw file**, then open the HTML locally. It compares the file size and SHA-256 with releases 1.0.0 and 1.1.0 without uploading or extracting the archive. Check the installed version in the dashboard separately.
 
 **Manual installation.** Download the [v1.1.0 release asset](https://github.com/cicdworker/komari-wxpusher/releases/tag/v1.1.0) named `komari-wxpusher.zip`. Verify its SHA-256 and contents, then upload and enable it in the plugin manager. Skip this step if you installed from the market. GitHub’s generated source archive cannot be installed directly.
 
